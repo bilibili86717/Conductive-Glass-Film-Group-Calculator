@@ -1,0 +1,19 @@
+{
+  "name": "导电膜玻璃分组计算器",
+  "short_name": "分组计算器",
+  "description": "导电膜玻璃汇流条分组计算器 - 根据电压、功率、方阻等参数计算汇流条分组方案",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f1f5f9",
+  "theme_color": "#2563eb",
+  "orientation": "portrait-primary",
+  "lang": "zh-CN",
+  "icons": [
+    {
+      "src": "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' rx='60' fill='%232563eb'/><rect x='80' y='100' width='352' height='60' rx='8' fill='%23fef08a'/><rect x='120' y='200' width='272' height='16' fill='%23ffffff'/><rect x='120' y='240' width='272' height='16' fill='%23ffffff'/><rect x='120' y='280' width='272' height='16' fill='%23ffffff'/><rect x='120' y='320' width='272' height='16' fill='%23ffffff'/><circle cx='160' cy='400' r='24' fill='%23ef4444'/><circle cx='352' cy='400' r='24' fill='%2310b981'/><rect x='180' y='394' width='172' height='12' fill='%23fbbf24'/></svg>",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

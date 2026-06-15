@@ -1,0 +1,814 @@
+/* ================================================================
+   导电膜玻璃分组计算器 - 样式表
+   设计原则：科技蓝 + 现代卡片布局 + 精致动效
+   ================================================================ */
+
+/* ========== 1. 变量定义 ========== */
+:root {
+  --primary: #2563eb;
+  --primary-dark: #1d4ed8;
+  --primary-light: #3b82f6;
+  --success: #10b981;
+  --success-dark: #059669;
+  --warning: #f59e0b;
+  --danger: #ef4444;
+  --danger-light: #fef2f2;
+  --bg: #f1f5f9;
+  --card-bg: #ffffff;
+  --text: #1e293b;
+  --text-light: #64748b;
+  --text-muted: #94a3b8;
+  --border: #e2e8f0;
+  --input-bg: #f8fafc;
+  --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-sm: 0 2px 4px rgba(15, 23, 42, 0.06);
+  --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.10);
+  --shadow-lg: 0 8px 24px rgba(15, 23, 42, 0.12);
+  --radius: 14px;
+  --radius-sm: 8px;
+  --radius-xs: 5px;
+  --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Helvetica Neue", sans-serif;
+  --font-mono: "SF Mono", "Fira Code", "Consolas", "Menlo", monospace;
+}
+
+/* ========== 2. 基础重置 ========== */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-sans);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.6;
+  min-height: 100vh;
+  /* 背景渐变 + 微妙纹理 */
+  background-image:
+    radial-gradient(ellipse at 20% 0%, rgba(37, 99, 235, 0.06) 0%, transparent 50%),
+    radial-gradient(ellipse at 80% 100%, rgba(16, 185, 129, 0.04) 0%, transparent 50%);
+}
+
+/* ========== 3. PWA 安装提示条 ========== */
+.install-banner {
+  position: sticky;
+  top: 0;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 16px;
+  background: linear-gradient(135deg, #1e3a5f 0%, #1e40af 100%);
+  color: #fff;
+  font-size: 13px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+  animation: slideDown 0.3s ease-out;
+}
+
+.install-banner span {
+  flex: 1;
+}
+
+.install-banner-btns {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.banner-btn-install {
+  padding: 5px 14px;
+  background: #fff;
+  color: #1e40af;
+  border: none;
+  border-radius: var(--radius-xs);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.15s, background 0.15s;
+}
+
+.banner-btn-install:hover {
+  background: #f1f5f9;
+  transform: scale(1.04);
+}
+
+.banner-btn-dismiss {
+  padding: 5px 8px;
+  background: rgba(255, 255, 255, 0.15);
+  color: rgba(255, 255, 255, 0.8);
+  border: none;
+  border-radius: var(--radius-xs);
+  font-size: 12px;
+  cursor: pointer;
+  transition: background 0.15s;
+  line-height: 1;
+}
+
+.banner-btn-dismiss:hover {
+  background: rgba(255, 255, 255, 0.25);
+  color: #fff;
+}
+
+/* ========== 4. 页头 ========== */
+.app-header {
+  padding: 28px 16px 24px;
+  text-align: center;
+  /* 更精致的渐变 */
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 50%, #1e3a8a 100%);
+  color: #fff;
+  box-shadow: 0 4px 16px rgba(37, 99, 235, 0.35);
+  position: relative;
+  overflow: hidden;
+}
+
+/* 装饰圆形 */
+.app-header::before {
+  content: '';
+  position: absolute;
+  top: -40px;
+  right: -40px;
+  width: 160px;
+  height: 160px;
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 50%;
+}
+
+.app-header::after {
+  content: '';
+  position: absolute;
+  bottom: -30px;
+  left: -20px;
+  width: 100px;
+  height: 100px;
+  background: rgba(255, 255, 255, 0.04);
+  border-radius: 50%;
+}
+
+.header-content {
+  position: relative;
+  z-index: 1;
+}
+
+.header-content h1 {
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  margin-bottom: 6px;
+  /* 文字阴影增加层次 */
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
+}
+
+.subtitle {
+  font-size: 13px;
+  opacity: 0.85;
+  font-weight: 400;
+  letter-spacing: 0.5px;
+}
+
+/* ========== 5. 主容器 ========== */
+.container {
+  max-width: 740px;
+  margin: -16px auto 24px;
+  padding: 0 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* ========== 6. 卡片 ========== */
+.card {
+  background: var(--card-bg);
+  border-radius: var(--radius);
+  padding: 20px;
+  box-shadow: var(--shadow-md);
+  /* 卡片入场动画 */
+  animation: cardIn 0.4s ease-out both;
+  transition: box-shadow 0.2s;
+}
+
+.card:hover {
+  box-shadow: var(--shadow-lg);
+}
+
+/* 不同卡片不同延迟，形成错落效果 */
+.card:nth-child(1) { animation-delay: 0.05s; }
+.card:nth-child(2) { animation-delay: 0.10s; }
+.card:nth-child(3) { animation-delay: 0.15s; }
+.card:nth-child(4) { animation-delay: 0.20s; }
+.card:nth-child(5) { animation-delay: 0.25s; }
+
+.card h2 {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--primary-dark);
+  margin-bottom: 14px;
+  padding-bottom: 10px;
+  border-bottom: 2px solid var(--primary);
+  letter-spacing: 0.5px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* 卡片标题前的装饰线 */
+.card h2::before {
+  content: '';
+  display: inline-block;
+  width: 4px;
+  height: 16px;
+  background: var(--primary);
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+.hint {
+  color: var(--text-light);
+  font-size: 12px;
+  margin-bottom: 14px;
+  margin-top: -6px;
+}
+
+/* ========== 7. 字段网格 ========== */
+.field-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.field label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-light);
+  letter-spacing: 0.3px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.field label .unit {
+  font-size: 11px;
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
+.field-hint {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: -2px;
+}
+
+.field input,
+.field select {
+  padding: 10px 12px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  background: var(--input-bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+  outline: none;
+}
+
+.field input::placeholder {
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.field input:hover,
+.field select:hover {
+  border-color: var(--primary-light);
+}
+
+.field input:focus,
+.field select:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+  background: #fff;
+}
+
+/* ========== 8. 结果网格 ========== */
+.result-grid {
+  display: flex;
+  flex-direction: column;
+}
+
+.result-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 6px;
+  border-bottom: 1px dashed var(--border);
+  gap: 12px;
+  transition: background 0.15s;
+}
+
+.result-row:last-child { border-bottom: none; }
+.result-row:hover { background: rgba(37, 99, 235, 0.02); }
+
+.result-label {
+  font-size: 13px;
+  color: var(--text-light);
+  flex-shrink: 0;
+  font-weight: 500;
+}
+
+/* 数字使用等宽字体 */
+.result-value {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text);
+  text-align: right;
+  word-break: break-all;
+  transition: color 0.3s;
+}
+
+.result-mono {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  letter-spacing: 0.3px;
+}
+
+/* 阻值偏差危险状态 */
+.result-warning.danger {
+  color: var(--danger);
+  font-weight: 800;
+}
+
+/* 结果更新时的闪烁动画 */
+@keyframes resultFlash {
+  0% { background: rgba(37, 99, 235, 0.08); }
+  100% { background: transparent; }
+}
+
+.result-updated {
+  animation: resultFlash 0.6s ease-out;
+}
+
+/* ========== 9. 分组数控件 ========== */
+.group-ctrl {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: nowrap;
+}
+
+.group-btn {
+  width: 30px;
+  height: 30px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-xs);
+  background: var(--input-bg);
+  color: var(--primary);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  transition: all 0.15s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+}
+
+.group-btn:hover {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+  transform: scale(1.08);
+}
+
+.group-btn:active {
+  transform: scale(0.94);
+}
+
+.inline-input {
+  width: 60px;
+  padding: 6px 6px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-xs);
+  font-size: 14px;
+  font-family: var(--font-mono);
+  text-align: center;
+  color: var(--text);
+  background: var(--input-bg);
+  transition: border-color 0.2s, box-shadow 0.2s;
+  outline: none;
+}
+
+.inline-input:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+  background: #fff;
+}
+
+/* ========== 10. 警告框 ========== */
+.warning-box {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  line-height: 1.7;
+  /* 入场动画 */
+  animation: warningIn 0.3s ease-out;
+}
+
+.warning-box.danger {
+  background: var(--danger-light);
+  border-left: 4px solid var(--danger);
+  color: #991b1b;
+}
+
+.warning-box.warning {
+  background: #fffbeb;
+  border-left: 4px solid var(--warning);
+  color: #92400e;
+}
+
+.warning-box.info {
+  background: #eff6ff;
+  border-left: 4px solid var(--primary);
+  color: #1e40af;
+}
+
+/* 警告抖动效果 */
+@keyframes warningShake {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-3px); }
+  40%, 80% { transform: translateX(3px); }
+}
+
+.warning-box.shake {
+  animation: warningIn 0.3s ease-out, warningShake 0.4s ease-out 0.1s;
+}
+
+@keyframes warningIn {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ========== 11. 调整区域 ========== */
+.adjust-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.adjust-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.adjust-row label {
+  flex: 0 0 auto;
+  font-size: 13px;
+  color: var(--text-light);
+  width: 180px;
+  flex-shrink: 0;
+  font-weight: 500;
+}
+
+.adjust-row input {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-xs);
+  font-size: 13px;
+  font-family: var(--font-sans);
+  background: var(--input-bg);
+  color: var(--text);
+  transition: border-color 0.2s, box-shadow 0.2s;
+  outline: none;
+}
+
+.adjust-row input::placeholder {
+  color: var(--text-muted);
+}
+
+.adjust-row input:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+  background: #fff;
+}
+
+/* ========== 12. 按钮 ========== */
+.button-row {
+  display: flex;
+  gap: 10px;
+  margin-top: 16px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.btn {
+  padding: 11px 20px;
+  border: none;
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: var(--font-sans);
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: background 0.18s, transform 0.1s, box-shadow 0.18s;
+  letter-spacing: 0.3px;
+}
+
+.btn:active {
+  transform: scale(0.96);
+}
+
+.btn-icon {
+  font-size: 15px;
+  line-height: 1;
+}
+
+/* 主按钮 */
+.btn-primary {
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+  color: #fff;
+  box-shadow: 0 2px 8px rgba(37, 99, 235, 0.3);
+  flex: 1;
+}
+
+.btn-primary:hover {
+  background: linear-gradient(135deg, var(--primary-light) 0%, var(--primary) 100%);
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.4);
+  transform: translateY(-1px);
+}
+
+.btn-primary:active {
+  transform: scale(0.96) translateY(0);
+  box-shadow: 0 1px 4px rgba(37, 99, 235, 0.3);
+}
+
+/* 次要按钮 */
+.btn-secondary {
+  background: var(--input-bg);
+  color: var(--text);
+  border: 1.5px solid var(--border);
+  flex: 1;
+}
+
+.btn-secondary:hover {
+  background: #fff;
+  border-color: var(--primary-light);
+  color: var(--primary);
+  box-shadow: var(--shadow-sm);
+}
+
+/* ghost 按钮 */
+.btn-ghost {
+  background: transparent;
+  color: var(--text-light);
+  border: 1.5px solid transparent;
+  padding: 10px 16px;
+  font-size: 13px;
+}
+
+.btn-ghost:hover {
+  background: rgba(37, 99, 235, 0.06);
+  color: var(--primary);
+  border-color: rgba(37, 99, 235, 0.2);
+}
+
+.btn-ghost.btn-sm {
+  padding: 6px 12px;
+  font-size: 12px;
+}
+
+/* 成功按钮 */
+.btn-success {
+  background: linear-gradient(135deg, var(--success) 0%, var(--success-dark) 100%);
+  color: #fff;
+  box-shadow: 0 2px 8px rgba(16, 185, 129, 0.3);
+  flex: 1;
+}
+
+.btn-success:hover {
+  background: linear-gradient(135deg, #34d399 0%, var(--success) 100%);
+  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.4);
+  transform: translateY(-1px);
+}
+
+.btn-success:active {
+  transform: scale(0.96) translateY(0);
+}
+
+/* 小按钮 */
+.btn-tiny {
+  padding: 7px 13px;
+  font-size: 12px;
+  background: var(--primary);
+  color: #fff;
+  border-radius: var(--radius-xs);
+  box-shadow: var(--shadow-xs);
+  flex-shrink: 0;
+}
+
+.btn-tiny:hover {
+  background: var(--primary-dark);
+  box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25);
+}
+
+/* 计算按钮特殊尺寸 */
+.btn-calc {
+  min-height: 44px;
+  font-size: 15px;
+}
+
+/* ========== 13. 日志框 ========== */
+.log-box {
+  background: #f8fafc;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  max-height: 180px;
+  overflow-y: auto;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.8;
+  /* 滚动条样式 */
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+.log-box::-webkit-scrollbar { width: 4px; }
+.log-box::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+.log-empty {
+  color: var(--text-muted);
+  text-align: center;
+  padding: 20px 0;
+  font-style: italic;
+  font-family: var(--font-sans);
+  font-size: 13px;
+}
+
+.log-entry {
+  color: var(--text);
+  padding: 3px 0;
+  border-bottom: 1px dashed #f1f5f9;
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  animation: logIn 0.2s ease-out;
+}
+
+.log-entry:last-child { border-bottom: none; }
+
+@keyframes logIn {
+  from { opacity: 0; transform: translateX(-6px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+.log-time {
+  color: var(--text-muted);
+  flex-shrink: 0;
+  font-size: 11px;
+}
+
+.log-action {
+  color: var(--primary);
+  font-weight: 600;
+  font-family: var(--font-sans);
+}
+
+/* ========== 14. 页脚 ========== */
+.app-footer {
+  text-align: center;
+  padding: 28px 16px 36px;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+/* ========== 15. 导出卡片 ========== */
+.card-export .button-row .btn {
+  min-width: 140px;
+  min-height: 44px;
+  font-size: 14px;
+}
+
+/* ========== 16. 卡片入场动画 ========== */
+@keyframes cardIn {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* PWA 安装条滑入 */
+@keyframes slideDown {
+  from { transform: translateY(-100%); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+/* ========== 17. 工具类 ========== */
+.hidden { display: none !important; }
+
+/* ========== 18. 响应式 ========== */
+@media (max-width: 560px) {
+  .field-grid { grid-template-columns: 1fr; }
+
+  .header-content h1 { font-size: 18px; letter-spacing: 1px; }
+
+  .card {
+    padding: 16px 14px;
+    border-radius: var(--radius-sm);
+  }
+
+  .card h2 { font-size: 15px; }
+
+  .adjust-row label {
+    width: 140px;
+    font-size: 12px;
+  }
+
+  .btn {
+    padding: 12px 16px;
+    font-size: 14px;
+  }
+
+  .btn-calc { font-size: 15px; }
+
+  .group-btn {
+    width: 36px;
+    height: 36px;
+    font-size: 20px;
+  }
+
+  .inline-input { width: 50px; }
+
+  .result-label { font-size: 12px; }
+  .result-value { font-size: 13px; }
+  .result-mono { font-size: 12px; }
+
+  .card-export .button-row {
+    flex-direction: column;
+  }
+
+  .card-export .button-row .btn {
+    width: 100%;
+  }
+
+  .install-banner {
+    font-size: 12px;
+    padding: 8px 12px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  .install-banner-btns {
+    width: 100%;
+    justify-content: flex-end;
+  }
+}
+
+/* 打印样式 */
+@media print {
+  .install-banner,
+  .btn,
+  #warningBox,
+  #logBox,
+  .button-row { display: none !important; }
+
+  body {
+    background: #fff;
+    background-image: none;
+  }
+
+  .container { margin: 0; padding: 0; }
+
+  .card {
+    box-shadow: none;
+    border: 1px solid #ddd;
+    break-inside: avoid;
+    animation: none;
+  }
+}

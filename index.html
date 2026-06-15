@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#2563eb">
+<meta name="description" content="导电膜玻璃汇流条分组计算器 - 根据电压、功率、方阻等参数计算汇流条分组方案">
+<title>导电膜玻璃分组计算器</title>
+<link rel="manifest" href="./manifest.json">
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<!-- PWA 安装提示条 -->
+<div id="installBanner" class="install-banner hidden" role="banner">
+  <span>可将应用安装到桌面，随时使用</span>
+  <div class="install-banner-btns">
+    <button id="btnInstall" class="banner-btn-install">安装</button>
+    <button id="btnDismissInstall" class="banner-btn-dismiss" aria-label="关闭">✕</button>
+  </div>
+</div>
+
+<header class="app-header">
+  <div class="header-content">
+    <h1>导电膜玻璃分组计算器</h1>
+    <p class="subtitle">汇流条分组方案专业计算工具</p>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- ========== 一、输入参数 ========== -->
+  <section class="card" aria-labelledby="sec-input-title">
+    <h2 id="sec-input-title">一、输入参数</h2>
+
+    <div class="field-grid">
+      <div class="field">
+        <label for="projectName">项目名称</label>
+        <input type="text" id="projectName" placeholder="请输入项目名称" autocomplete="off">
+      </div>
+
+      <div class="field">
+        <label for="voltage">客户输入电压 <span class="unit">(V)</span></label>
+        <input type="number" id="voltage" placeholder="例如 220" step="0.01" min="0" inputmode="decimal" aria-describedby="voltage-hint">
+        <span id="voltage-hint" class="field-hint">伏特</span>
+      </div>
+
+      <div class="field">
+        <label for="power">客户要求功率 <span class="unit">(W)</span></label>
+        <input type="number" id="power" placeholder="例如 1500" step="0.01" min="0" inputmode="decimal">
+      </div>
+
+      <div class="field">
+        <label for="powerPerM2">每平方米功率 <span class="unit">(W/m²)</span></label>
+        <input type="number" id="powerPerM2" placeholder="留空则由功率和面积自动推算" step="0.01" min="0" inputmode="decimal">
+      </div>
+
+      <div class="field">
+        <label for="busbarLayout">汇流条方式</label>
+        <select id="busbarLayout">
+          <option value="length_gt_spacing">长度大于间距</option>
+          <option value="spacing_gt_length">间距大于长度</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="busbarLength">汇流条长度 <span class="unit">(mm)</span></label>
+        <input type="number" id="busbarLength" placeholder="例如 1800" step="0.1" min="0" inputmode="decimal">
+      </div>
+
+      <div class="field">
+        <label for="busbarSpacing">汇流条间距 <span class="unit">(mm)</span></label>
+        <input type="number" id="busbarSpacing" placeholder="例如 800" step="0.1" min="0" inputmode="decimal">
+      </div>
+
+      <div class="field">
+        <label for="squareResistance">方阻 <span class="unit">(Ω/cm²)</span></label>
+        <input type="number" id="squareResistance" placeholder="例如 120" step="0.01" min="0" inputmode="decimal">
+      </div>
+    </div>
+
+    <div class="button-row">
+      <button id="btnCalculate" class="btn btn-primary btn-calc">
+        <span class="btn-icon">⚡</span> 计算
+      </button>
+      <button id="btnRestore" class="btn btn-secondary">恢复原始值</button>
+      <button id="btnReset" class="btn btn-ghost">清空重置</button>
+    </div>
+  </section>
+
+  <!-- ========== 二、计算结果 ========== -->
+  <section class="card card-result" aria-labelledby="sec-result-title">
+    <h2 id="sec-result-title">二、计算结果</h2>
+
+    <div class="result-grid" id="resultGrid" role="list" aria-live="polite">
+      <div class="result-row" role="listitem">
+        <span class="result-label">加热面积</span>
+        <span class="result-value result-mono" id="r-heating-area">—</span>
+      </div>
+      <div class="result-row" role="listitem">
+        <span class="result-label">每平方米功率</span>
+        <span class="result-value result-mono" id="r-power-per-m2">—</span>
+      </div>
+      <div class="result-row" role="listitem">
+        <span class="result-label">阻值</span>
+        <span class="result-value result-mono" id="r-resistance">—</span>
+      </div>
+      <div class="result-row" role="listitem">
+        <span class="result-label">调整阻值</span>
+        <span class="result-value result-mono" id="r-adjusted-resistance">—</span>
+      </div>
+      <div class="result-row" role="listitem">
+        <span class="result-label">电流</span>
+        <span class="result-value result-mono" id="r-current">—</span>
+      </div>
+      <div class="result-row" role="listitem">
+        <span class="result-label">总面电阻</span>
+        <span class="result-value result-mono" id="r-total-surface-resistance">—</span>
+      </div>
+      <div class="result-row" role="listitem">
+        <span class="result-label">阻值偏差</span>
+        <span class="result-value result-mono" id="r-deviation">—</span>
+      </div>
+
+      <!-- 分组数（特殊：含±按钮+输入框） -->
+      <div class="result-row result-group" role="listitem">
+        <span class="result-label">分组数</span>
+        <span class="result-value group-ctrl">
+          <button class="group-btn group-btn-minus" id="btnGroupMinus" aria-label="分组数减1">−</button>
+          <input type="number" id="groupCountInput" min="1" max="100" class="inline-input" placeholder="—" aria-label="分组数">
+          <button class="group-btn group-btn-plus" id="btnGroupPlus" aria-label="分组数加1">+</button>
+          <button id="btnApplyGroup" class="btn btn-tiny">应用</button>
+        </span>
+      </div>
+
+      <div class="result-row" role="listitem">
+        <span class="result-label">小组汇流条长度</span>
+        <span class="result-value result-mono" id="r-small-bus-length">—</span>
+      </div>
+      <div class="result-row" role="listitem">
+        <span class="result-label">小组汇流条数量</span>
+        <span class="result-value result-mono" id="r-small-bus-count">—</span>
+      </div>
+      <div class="result-row" role="listitem">
+        <span class="result-label">大组汇流条长度</span>
+        <span class="result-value result-mono" id="r-large-bus-length">—</span>
+      </div>
+      <div class="result-row" role="listitem">
+        <span class="result-label">大组汇流条数量</span>
+        <span class="result-value result-mono" id="r-large-bus-count">—</span>
+      </div>
+    </div>
+
+    <!-- 警告框 -->
+    <div id="warningBox" class="warning-box hidden" role="alert" aria-live="assertive"></div>
+  </section>
+
+  <!-- ========== 三、调整参数 ========== -->
+  <section class="card" aria-labelledby="sec-adjust-title">
+    <h2 id="sec-adjust-title">三、调整参数</h2>
+    <p class="hint">输入新值后点击"调整"，程序将自动重新计算其他相关参数</p>
+
+    <div class="adjust-grid">
+      <div class="adjust-row">
+        <label for="adjPower">调整功率 (W)</label>
+        <input type="number" id="adjPower" step="0.01" placeholder="输入新功率值" inputmode="decimal">
+        <button class="btn btn-tiny" data-action="adjust-power">调整</button>
+      </div>
+      <div class="adjust-row">
+        <label for="adjVoltage">调整电压 (V)</label>
+        <input type="number" id="adjVoltage" step="0.01" placeholder="输入新电压值" inputmode="decimal">
+        <button class="btn btn-tiny" data-action="adjust-voltage">调整</button>
+      </div>
+      <div class="adjust-row">
+        <label for="adjBusbarLength">调整汇流条长度 (mm)</label>
+        <input type="number" id="adjBusbarLength" step="0.1" placeholder="输入新长度" inputmode="decimal">
+        <button class="btn btn-tiny" data-action="adjust-length">调整</button>
+      </div>
+      <div class="adjust-row">
+        <label for="adjBusbarSpacing">调整汇流条间距 (mm)</label>
+        <input type="number" id="adjBusbarSpacing" step="0.1" placeholder="输入新间距" inputmode="decimal">
+        <button class="btn btn-tiny" data-action="adjust-spacing">调整</button>
+      </div>
+      <div class="adjust-row">
+        <label for="adjSquareResistance">调整方阻 (Ω/cm²)</label>
+        <input type="number" id="adjSquareResistance" step="0.01" placeholder="输入新方阻" inputmode="decimal">
+        <button class="btn btn-tiny" data-action="adjust-square">调整</button>
+      </div>
+      <div class="adjust-row">
+        <label for="adjPowerPerM2">调整每平方米功率 (W/m²)</label>
+        <input type="number" id="adjPowerPerM2" step="0.01" placeholder="输入新每平方米功率" inputmode="decimal">
+        <button class="btn btn-tiny" data-action="adjust-power-per-m2">调整</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 四、调整记录 ========== -->
+  <section class="card" aria-labelledby="sec-log-title">
+    <h2 id="sec-log-title">四、操作记录</h2>
+    <div class="log-box" id="logBox" role="log" aria-live="polite" aria-label="操作记录">
+      <p class="log-empty">暂无操作记录</p>
+    </div>
+    <div class="button-row">
+      <button id="btnClearLog" class="btn btn-ghost btn-sm">清除记录</button>
+    </div>
+  </section>
+
+  <!-- ========== 五、导出报告 ========== -->
+  <section class="card card-export" aria-labelledby="sec-export-title">
+    <h2 id="sec-export-title">五、导出报告</h2>
+    <div class="button-row">
+      <button id="btnExportWord" class="btn btn-primary">
+        <span class="btn-icon">📄</span> 导出 Word 报告
+      </button>
+      <button id="btnExportPDF" class="btn btn-success">
+        <span class="btn-icon">🖨</span> 导出 PDF 报告
+      </button>
+    </div>
+  </section>
+
+</main>
+
+<footer class="app-footer">
+  <p>导电膜玻璃分组计算器</p>
+</footer>
+
+<script src="./app.js"></script>
+</body>
+</html>
